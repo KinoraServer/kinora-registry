@@ -27,6 +27,11 @@ export const THEME_TOKENS = [
   "background", "foreground", "card", "card-foreground", "muted", "muted-foreground", "primary",
   "primary-foreground", "accent", "accent-foreground", "border", "ring", "destructive", "radius", "font-sans",
 ];
+/** Tokens a theme may set but needn't (Kinora falls back to the ones above). Needs a Kinora with the library sidebar. */
+const OPTIONAL_THEME_TOKENS = [
+  "sidebar", "sidebar-foreground", "sidebar-accent", "sidebar-accent-foreground", "sidebar-border", "sidebar-width",
+];
+const THEME_NAV = ["sidebar", "top"];
 const PLAYER_OPTIONS = ["bar-blur", "seek-height", "button-radius", "controls-opacity"];
 /** Theme ids Kinora ships itself; a package can't replace them. */
 const RESERVED_THEMES = ["kinora", "kinora-light"];
@@ -84,12 +89,13 @@ function checkTheme(theme, file, errors, themeIds) {
   if (theme.pair !== undefined && (!validId(theme.pair) || theme.pair === theme.id)) err("invalid pair");
   const badValue = (v) => typeof v !== "string" || v.length > 200 || /[;{}<>]/.test(v);
   for (const [k, v] of Object.entries(theme.tokens ?? {})) {
-    if (!THEME_TOKENS.includes(k)) err(`unknown token "${k}"`);
+    if (!THEME_TOKENS.includes(k) && !OPTIONAL_THEME_TOKENS.includes(k)) err(`unknown token "${k}"`);
     if (badValue(v)) err(`invalid value for "${k}"`);
   }
   for (const token of THEME_TOKENS) {
     if (!(token in (theme.tokens ?? {}))) err(`token "${token}" is missing`);
   }
+  if (theme.nav !== undefined && !THEME_NAV.includes(theme.nav)) err('nav must be "sidebar" or "top"');
   if (theme.player?.layout !== undefined && !validId(theme.player.layout)) err("invalid player layout");
   for (const [k, v] of Object.entries(theme.player?.options ?? {})) {
     if (!PLAYER_OPTIONS.includes(k)) err(`unknown player option "${k}"`);
