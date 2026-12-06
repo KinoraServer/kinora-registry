@@ -54,6 +54,10 @@ The build runs the same checks Kinora runs on install, so a package that builds 
 there. A theme can't use the ids `kinora` or `kinora-light`, and two packages can't carry a
 theme with the same id.
 
+Themes may also set the optional `sidebar-*` tokens and `"nav": "sidebar"` or `"top"` (see
+Kinora's docs/themes.md). Only Kinora versions with the library sidebar accept them, so give
+such a package a matching `min_kinora` once that version is released.
+
 ## The published manifest
 
 `packages/<id>/<version>/package.json` is the source `package.json` plus what the build adds:
